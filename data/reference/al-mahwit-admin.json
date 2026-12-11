@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "governorate": {
+    "code": "YE27",
+    "name_ar": "المحويت",
+    "name_en": "Al Mahwit"
+  },
+  "counts": {
+    "districts": 9,
+    "subdistricts": 115,
+    "villages": 1420
+  },
+  "districts": [
+    {
+      "code": "YE27-D01",
+      "name_ar": "ملحان",
+      "name_en": "Melhan"
+    },
+    {
+      "code": "YE27-D02",
+      "name_ar": "الخبت",
+      "name_en": "Al-Khabt"
+    },
+    {
+      "code": "YE27-D03",
+      "name_ar": "الطويلة",
+      "name_en": "Al-Tawilah"
+    },
+    {
+      "code": "YE27-D04",
+      "name_ar": "بني سعد",
+      "name_en": "Bni Sa'd"
+    },
+    {
+      "code": "YE27-D05",
+      "name_ar": "الرجم",
+      "name_en": "Al-Rojom"
+    },
+    {
+      "code": "YE27-D06",
+      "name_ar": "المحويت",
+      "name_en": "Al-Mahweet"
+    },
+    {
+      "code": "YE27-D07",
+      "name_ar": "مدينة المحويت",
+      "name_en": "Al-Mahweet City"
+    },
+    {
+      "code": "YE27-D08",
+      "name_ar": "شبام كوكبان",
+      "name_en": "Shibam Kawkaban"
+    },
+    {
+      "code": "YE27-D09",
+      "name_ar": "حفاش",
+      "name_en": "Hofash"
+    }
+  ]
+}
