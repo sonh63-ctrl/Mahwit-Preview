@@ -28,7 +28,7 @@ jobs:
       - name: Install preview dependencies
         run: pnpm install --no-frozen-lockfile
       - name: Build static preview
-        run: pnpm --filter @mahwit/desktop-preview build
+        run: pnpm --filter @mahwit/desktop-preview build\n      - name: Build mobile preview\n        run: pnpm --filter @mahwit/mobile-preview build
       - uses: actions/configure-pages@v6
         with:
           enablement: true
