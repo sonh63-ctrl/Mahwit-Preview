@@ -1,0 +1,7 @@
+{
+  "rewrites": [
+    { "source": "/mobile", "destination": "/mobile/index.html" },
+    { "source": "/mobile/:path*", "destination": "/mobile/:path*" },
+    { "source": "/:path*", "destination": "/index.html" }
+  ]
+}
