@@ -1,6 +1,6 @@
 import adminReference from "../../../data/reference/al-mahwit-admin.json";
 import { useEffect, useState } from "react";
-import { OPERATIONAL_REGISTERS, TECHNICAL_UNITS } from "@mahwit/domain";
+import { OPERATIONAL_REGISTERS, TECHNICAL_UNITS, analyticalWarningsFromRecords } from "@mahwit/domain";
 
 type Association = { id: string; districtId: string; districtCode: string; districtName: string; officialName: string };
 type Group = { id: string; associationId: string; name: string; districtId: string; groupType: string; formationDate: string; status: string; createdAt: string };
@@ -23,7 +23,9 @@ const centers = [
 export default function App() {
   const [districts, setDistricts] = useState<District[]>([]);
   const [geoStatus, setGeoStatus] = useState("جارٍ تحميل المرجع المحلي...");
+  const [geoCounts, setGeoCounts] = useState({ districts: 0, subdistricts: 0, villages: 0 });
   const [recordCount, setRecordCount] = useState(0);
+  const [qualityWarnings, setQualityWarnings] = useState<ReturnType<typeof analyticalWarningsFromRecords>>([]);
   const [transferStatus, setTransferStatus] = useState("تبادل البيانات يتم يدوياً بين الأجهزة.");
   const [associations, setAssociations] = useState<Association[]>([]);
   const [groups, setGroups] = useState<Group[]>([]);
@@ -54,12 +56,14 @@ export default function App() {
   useEffect(() => {
     let active = true;
     if (!window.mahwitPlatform) {
+      setGeoCounts({ districts: 9, subdistricts: 115, villages: 1420 });
       setDistricts(adminReference.districts.map((district, index) => ({ code: district.code, nameAr: district.name_ar, nameEn: district.name_en, referenceOrder: index + 1, referenceStatus: "project_baseline" })));
       setGeoStatus("معاينة مرجع المنصة: 9 مديريات و115 عزلة و1,420 قرية؛ بيانات عرض فقط.");
       setTransferStatus("وضع معاينة للعرض فقط؛ لا توجد قاعدة تشغيل محلية في المتصفح.");
       return () => { active = false; };
     }
-    window.mahwitPlatform?.listRecords().then((rows) => active && setRecordCount(rows.length)).catch(() => undefined);
+    window.mahwitPlatform?.getGeographyCounts().then((counts) => active && setGeoCounts(counts)).catch(() => undefined);
+    window.mahwitPlatform?.listRecords().then((rows) => { if (active) { setRecordCount(rows.length); setQualityWarnings(analyticalWarningsFromRecords(rows)); } }).catch(() => undefined);
     window.mahwitPlatform?.listAssociations().then((rows) => { if (active) { setAssociations(rows); if (rows[0]) { setGroupDistrictId(rows[0].districtId); setFarmerAssociationId(rows[0].id); } } }).catch(() => undefined);
     window.mahwitPlatform?.listGroups().then((rows) => active && setGroups(rows)).catch(() => undefined);
     window.mahwitPlatform?.listFarmers().then((rows) => active && setFarmers(rows)).catch(() => undefined);
@@ -75,8 +79,7 @@ export default function App() {
   }, []);
 
   return (
-    <main className={`app-shell ${window.mahwitPlatform ? "" : "preview-mode"}`}>
-      {!window.mahwitPlatform && <div className="preview-banner" role="status">نسخة معاينة عامة — بيانات العرض فقط. لا تُدخل بيانات حقيقية؛ التخزين والتشغيل الفعليان متاحان في التطبيق المحلي.</div>}
+    <main className="app-shell">
       <aside className="sidebar">
         <div className="brand-mark">م</div>
         <div className="brand-copy"><strong>منصة المحويت</strong><span>المعرفة والتحليل والتنمية الزراعية</span></div>
@@ -104,13 +107,13 @@ export default function App() {
         ))}</div>
         <section className="geography-panel">
           <div className="section-heading geography-heading">
-            <div><h2>المرجع الجغرافي المحلي</h2><p>{geoStatus}</p></div>
+            <div><h2>المرجع الجغرافي المحلي</h2><p>{geoStatus} · {geoCounts.subdistricts} عزلة · {geoCounts.villages.toLocaleString("ar")} قرية</p></div>
             <span className="count">{districts.length} مديريات</span>
           </div>
           <div className="district-list">{districts.map((district) => (
             <span className="district-chip" key={district.code}>{district.nameAr}</span>
           ))}</div>
-          <p className="geography-note">اعتمدت المنصة 115 عزلة كخط أساس تشغيلي داخلي. حماطة هي العزلة رقم 12 في حفاش وفق الترقيم المحلي. هذا الاعتماد لا يعني اعتماداً إحصائياً حكومياً نهائياً.</p>
+          <p className="geography-note">المرجع التشغيلي: 115 عزلة و1,420 قرية. بيانات العزل والقرى مرشحة من مصدر مفتوح وتحتاج اعتماداً ميدانياً. يوجد تعارض بين ترتيب المصدر (حماطة رقم 8) والترقيم المحلي المؤكد من المستخدم (رقم 12)، ولم يُعدّل ترتيب بقية العزل تلقائياً.</p>
         </section>
         <section className="foundation-strip">
           <div><strong>{OPERATIONAL_REGISTERS.length}</strong><span>سجلات تشغيلية</span></div>
@@ -118,11 +121,31 @@ export default function App() {
           <div><strong>محلي</strong><span>تخزين بيانات التشغيل</span></div>
           <div><strong>يدوي</strong><span>تبادل البيانات بين الأجهزة</span></div>
         </section>
+        <section className="groups-panel">
+          <div className="section-heading"><div><h2>جودة البيانات للتحليلات والتقارير</h2><p>فحص مصادر السجلات ذات القيم التحليلية قبل اعتماد النتائج.</p></div><span className="count">{qualityWarnings.length} تنبيهات</span></div>
+          {qualityWarnings.length === 0
+            ? <p className="geography-note">لا توجد حالياً تحذيرات مصدر أو بيانات مكتشفة في السجلات ذات القيم التحليلية.</p>
+            : qualityWarnings.map((warning) => <p className="geography-note" key={warning.code}>{warning.severity === "blocked" ? "يمنع الاعتماد: " : "تنبيه: "}{warning.messageAr} · {warning.sourceRecordIds.length} سجل</p>)}
+        </section>
         <section className="transfer-panel">
           <div><h2>نقل البيانات بين الأجهزة</h2><p>{recordCount} سجلاً محفوظاً محلياً · {transferStatus}</p></div>
           <div className="transfer-actions">
             <button className="transfer-button" onClick={async () => { const result = await window.mahwitPlatform?.exportData(); if (result && !result.canceled) setTransferStatus(`تم تجهيز حزمة تضم ${result.count ?? 0} سجلاً.`); }}>تصدير حزمة</button>
-            <button className="transfer-button secondary" onClick={async () => { const result = await window.mahwitPlatform?.importData(); if (result && !result.canceled) { setTransferStatus(`أضيف ${result.inserted} وتُرك ${result.skipped} مكرراً دون استبدال.`); const rows = await window.mahwitPlatform?.listRecords(); setRecordCount(rows?.length ?? 0); } }}>استيراد حزمة</button>
+            <button className="transfer-button secondary" onClick={async () => {
+              try {
+                const result = await window.mahwitPlatform?.importData();
+                if (result && !result.canceled) {
+                  setTransferStatus(`أضيف ${result.inserted} وتُرك ${result.skipped} مطابقاً دون استبدال.`);
+                  const rows = await window.mahwitPlatform?.listRecords();
+                  setRecordCount(rows?.length ?? 0);
+                }
+              } catch (error) {
+                const message = error instanceof Error ? error.message : "";
+                setTransferStatus(message.includes("RECORD_CONFLICT")
+                  ? "أُلغي الاستيراد: توجد سجلات بالمعرف نفسه ومحتوى مختلف. لم تتغير البيانات."
+                  : "تعذر الاستيراد؛ لم تُستبدل السجلات الموجودة.");
+              }
+            }}>استيراد حزمة</button>
           </div>
         </section>
         <section className="groups-panel">
