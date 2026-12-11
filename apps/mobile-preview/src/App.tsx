@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { OPERATIONAL_REGISTERS, TECHNICAL_UNITS } from "@mahwit/domain";
+import { OPERATIONAL_REGISTERS, TECHNICAL_UNITS, INDICATOR_DEFINITIONS, VALUE_CHAIN_STAGES } from "@mahwit/domain";
 import adminReference from "../../../data/reference/al-mahwit-admin.json";
 
-type Tab = "home" | "geography" | "structure" | "transfer";
+type Tab = "home" | "geography" | "analytics" | "structure" | "transfer";
 
 const centers = [
   "مركز البيانات", "مركز التحليل", "مركز التخطيط", "مركز المشروعات",
@@ -10,7 +10,7 @@ const centers = [
 ];
 
 const tabLabels: Record<Tab, string> = {
-  home: "الرئيسية", geography: "الجغرافيا", structure: "الهيكل", transfer: "النقل",
+  home: "الرئيسية", geography: "الجغرافيا", analytics: "التحليل", structure: "الهيكل", transfer: "النقل",
 };
 
 export default function App() {
@@ -53,19 +53,33 @@ export default function App() {
 
         {tab === "geography" && <>
           <div className="page-heading"><span>مرجع المحافظة</span><h1>التقسيم الإداري</h1><p>المديريات المعتمدة في خط الأساس الداخلي للمنصة.</p></div>
-          <div className="geo-summary"><strong>9</strong><span>مديريات في محافظة المحويت</span></div>
+          <div className="geo-summary"><strong>9 مديريات · 115 عزلة · 1,420 قرية</strong><span>خط أساس تشغيلي مرجعي يحتاج اعتماداً ميدانياً</span></div>
           <div className="district-list">{districts.map((district, index) => <div className="district-row" key={district.code}>
             <span>{String(index + 1).padStart(2, "0")}</span><strong>{district.name_ar}</strong><small>{district.name_en}</small>
           </div>)}</div>
-          <p className="fine-print">خط الأساس الجغرافي الداخلي: 115 عزلة و1,420 قرية. هذه الأعداد مرجعية تشغيلية وليست إحصاءً حكومياً نهائياً. تفاصيل العزل والقرى غير معروضة في النسخة العامة.</p>
+          <p className="fine-print">الأعداد مرجعية تشغيلية وليست إحصاءً حكومياً نهائياً. يوجد تعارض في حفاش: المصدر المفتوح يضع حماطة في المرتبة 8، بينما الترقيم المحلي المؤكد من المستخدم هو 12؛ لم نعد ترقيم بقية العزل بالتخمين.</p>
         </>}
 
+        {tab === "analytics" && <>
+          <div className="page-heading"><span>محرك القياس والتحليل</span><h1>المؤشرات والتقارير</h1><p>قاموس موحد يربط التعريف والمعادلة والوحدة ومصدر البيانات.</p></div>
+          <div className="unit-list">{INDICATOR_DEFINITIONS.map((indicator) => <div className="unit-card" key={indicator.code}>
+            <span>{indicator.unit}</span><strong>{indicator.nameAr}</strong>
+            <small>{indicator.code} · {indicator.formula} · {indicator.sourceRegisters.join("، ")}</small>
+            <small>{indicator.definitionStatus === "approved_definition" ? "تعريف معتمد" : "تعريف مقترح للمراجعة"}</small>
+          </div>)}</div>
+          <div className="info-card"><strong>فصل وحدات التسويق</strong><p>تعرض كميات المنتجات وقيم المبيعات والعملات في سلاسل مستقلة. لا تجمع وحدات مختلفة أو عملات مختلفة.</p></div>
+          <div className="info-card"><strong>ضوابط التنبؤ</strong><p>الحد الافتراضي 6 فترات صالحة واكتمال 80% على الأقل. إذا لم تكفِ البيانات يتوقف التنبؤ، وعند إتاحته يظهر نطاق عدم يقين وتحذير منهجي.</p></div>
+          <div className="info-card"><strong>تنبيهات التقارير والتحليلات</strong><p>تُوسم البيانات التجريبية وبيانات الاختبار والبيانات الاصطناعية، ويُمنع عرضها كإنجاز فعلي أو استخدامها في قرار.</p></div>
+          <div className="page-heading"><span>تتبع المنتج</span><h1>سلسلة القيمة</h1><p>{VALUE_CHAIN_STAGES.join(" ← ")}</p></div>
+          <div className="info-card"><strong>اكتمال التتبع</strong><p>يرتبط كل حدث بمعرف السلسلة والمنتج والمرحلة والكمية ووحدتها والتاريخ والسجل المصدر. تظهر المراحل المفقودة ولا تُفسر تلقائياً بأنها لم تُنفذ.</p></div>
+        </>}
         {tab === "structure" && <>
           <div className="page-heading"><span>الهيكل المؤسسي</span><h1>الوحدات الفنية</h1><p>التقسيم الفني المعتمد للعمل التعاوني في المديريات.</p></div>
           <div className="unit-list">{TECHNICAL_UNITS.map((unit, index) => <div className="unit-card" key={unit.nameAr}>
             <span>{String(index + 1).padStart(2, "0")}</span><strong>{String(unit)}</strong>
           </div>)}</div>
-          <div className="info-card"><strong>التدريب وظيفة عابرة للوحدات</strong><p>يدمج التدريب ضمن خطط الوحدات الفنية ولا يُعامل كوحدة سادسة مستقلة.</p></div>
+          <div className="info-card"><strong>التدريب وظيفة عابرة للوحدات</strong><p>يدمج التدريب ضمن خطط الوحدات الفنية ولا يُعامل كوحدة سادسة مستقلة. مساره: تحديد الاحتياج ← التصميم ← الاعتماد ← التنفيذ ← التقييم ← الإغلاق.</p></div>
+          <div className="info-card"><strong>مراجعة الخطط الفنية</strong><p>مسار الخطة: مسودة ← رفع ← مراجعة ← اعتماد أو إرجاع بملاحظات ← تنفيذ ← إكمال. يتطلب الاعتماد مرجعاً موثقاً، ويتطلب الإرجاع ملاحظات.</p></div>
           <div className="section-title"><div><h2>المراكز التشغيلية</h2><p>ثمانية مراكز مترابطة</p></div></div>
           {centers.map((center, index) => <div className="simple-row" key={center}><span>{index + 1}</span>{center}</div>)}
         </>}
@@ -80,7 +94,7 @@ export default function App() {
 
       <nav className="bottom-nav" aria-label="التنقل الرئيسي">
         {(Object.keys(tabLabels) as Tab[]).map((key) => <button key={key} className={tab === key ? "active" : ""} onClick={() => setTab(key)}>
-          <span className="nav-glyph">{key === "home" ? "⌂" : key === "geography" ? "⌖" : key === "structure" ? "▦" : "⇄"}</span>
+          <span className="nav-glyph">{key === "home" ? "⌂" : key === "geography" ? "⌖" : key === "analytics" ? "▤" : key === "structure" ? "▦" : "⇄"}</span>
           <span>{tabLabels[key]}</span>
         </button>)}
       </nav>
