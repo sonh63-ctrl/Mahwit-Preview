@@ -97,3 +97,5 @@ export function isOperationalRegisterType(
 
 export * from "./data-package";
 export * from "./core-normalization";
+
+export * from "./analytics-workflows";
