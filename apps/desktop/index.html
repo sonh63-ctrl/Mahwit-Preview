@@ -1,5 +1,26 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="theme-color" content="#183D32" /><meta name="description" content="نسخة معاينة عامة لواجهة منصة المحويت التعاونية." /><title>منصة المحويت | معاينة</title></head>
+<head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="theme-color" content="#183D32" /><meta name="description" content="نسخة معاينة عامة لواجهة منصة المحويت التعاونية." /><title>منصة المحويت | معاينة</title><script>
+(function () {
+  function report(message) {
+    var root = document.getElementById("root");
+    if (!root) return;
+    var panel = document.createElement("main");
+    panel.dir = "rtl";
+    panel.style.cssText = "min-height:100vh;padding:28px;box-sizing:border-box;background:#f7f5ef;color:#26352e;font:15px/1.8 system-ui,sans-serif";
+    var heading = document.createElement("h1");
+    heading.textContent = "تعذر تحميل معاينة منصة المحويت";
+    var detail = document.createElement("pre");
+    detail.dir = "ltr";
+    detail.style.cssText = "white-space:pre-wrap;overflow-wrap:anywhere;background:white;padding:12px;border:1px solid #ddd;border-radius:8px";
+    detail.textContent = String(message).slice(0, 1200);
+    panel.append(heading, detail);
+    root.replaceChildren(panel);
+  }
+  window.addEventListener("error", function (event) { report(event.message || "Resource loading error"); });
+  window.addEventListener("unhandledrejection", function (event) { report(event.reason && event.reason.message ? event.reason.message : event.reason); });
+})();
+</script>
+</head>
 <body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body>
 </html>
