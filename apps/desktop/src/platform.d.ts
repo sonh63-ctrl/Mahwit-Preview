@@ -1,3 +1,5 @@
+import type { LocalOperationalRecord } from "@mahwit/domain";
+
 export {};
 
 declare global {
@@ -5,6 +7,7 @@ declare global {
     mahwitPlatform?: {
       platform: string;
       runtime: "electron";
+      getGeographyCounts: () => Promise<{ districts: number; subdistricts: number; villages: number }>;
       listDistricts: () => Promise<Array<{
         code: string;
         nameAr: string;
@@ -19,12 +22,7 @@ declare global {
       saveFarmer: (input: { id: string; associationId: string; fullName: string; phone?: string; groupId?: string; createdAt?: string }) => Promise<{ saved: boolean; farmer: unknown }>;
       listMemberships: () => Promise<Array<{ id: string; farmerId: string; farmerName: string; associationId: string; districtId: string; membershipNumber: string; startDate: string; endDate: string; status: string; createdAt: string }>>;
       saveMembership: (input: { id: string; farmerId: string; associationId: string; membershipNumber?: string; startDate?: string; endDate?: string; membershipStatus: string; createdAt?: string }) => Promise<{ saved: boolean; membership: unknown }>;
-      listRecords: () => Promise<Array<{
-        id: string;
-        registerType: string;
-        status: string;
-        updatedAt: string;
-      }>>;
+      listRecords: () => Promise<LocalOperationalRecord[]>;
       saveRecord: (record: unknown) => Promise<{ saved: boolean }>;
       exportData: () => Promise<{ canceled: boolean; count?: number }>;
       importData: () => Promise<{ canceled: boolean; inserted: number; skipped: number }>;
