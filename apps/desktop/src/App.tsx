@@ -1,6 +1,6 @@
 import adminReference from "../../../data/reference/al-mahwit-admin.json";
 import { useEffect, useState } from "react";
-import { OPERATIONAL_REGISTERS, TECHNICAL_UNITS, analyticalWarningsFromRecords } from "@mahwit/domain";
+import { OPERATIONAL_REGISTERS, TECHNICAL_UNITS, INDICATOR_DEFINITIONS, VALUE_CHAIN_STAGES, analyticalWarningsFromRecords } from "@mahwit/domain";
 
 type Association = { id: string; districtId: string; districtCode: string; districtName: string; officialName: string };
 type Group = { id: string; associationId: string; name: string; districtId: string; groupType: string; formationDate: string; status: string; createdAt: string };
@@ -126,6 +126,20 @@ export default function App() {
           {qualityWarnings.length === 0
             ? <p className="geography-note">لا توجد حالياً تحذيرات مصدر أو بيانات مكتشفة في السجلات ذات القيم التحليلية.</p>
             : qualityWarnings.map((warning) => <p className="geography-note" key={warning.code}>{warning.severity === "blocked" ? "يمنع الاعتماد: " : "تنبيه: "}{warning.messageAr} · {warning.sourceRecordIds.length} سجل</p>)}
+        </section>
+        <section className="groups-panel">
+          <div className="section-heading"><div><h2>قاموس المؤشرات وسلاسل القيمة</h2><p>تعريف موحد للمعادلات والوحدات والمصادر قبل احتساب النتائج.</p></div><span className="count">{INDICATOR_DEFINITIONS.length} مؤشرات</span></div>
+          <div className="group-list">{INDICATOR_DEFINITIONS.map((indicator) => <div className="group-row" key={indicator.code}>
+            <strong>{indicator.nameAr}</strong><span>{indicator.code} · الوحدة: {indicator.unit} · المعادلة: {indicator.formula} · المصدر: {indicator.sourceRegisters.join("، ")}</span>
+            <small>{indicator.definitionStatus === "approved_definition" ? "تعريف معتمد" : "تعريف مقترح للمراجعة"}</small>
+          </div>)}</div>
+          <p className="geography-note">التسويق يعرض كل وحدة قياس في سلسلة مستقلة؛ لا تُجمع الكميات مع قيم المبيعات أو العملات المختلفة.</p>
+          <p className="geography-note">التنبؤ لا يُتاح افتراضياً إلا بعد 6 فترات صالحة واكتمال 80% على الأقل، ويعرض نطاق عدم يقين وتحذيراً من محدودية المنهج.</p>
+          <div className="section-heading"><div><h2>مراحل سلسلة القيمة</h2><p>ربط كل مرحلة بالمنتج والكمية والوحدة والتاريخ والسجل المصدر.</p></div></div>
+          <p className="geography-note">{VALUE_CHAIN_STAGES.join(" ← ")}</p>
+          <div className="section-heading"><div><h2>دورة التدريب والخطط</h2><p>مسارات مراجعة واعتماد ومتابعة موثقة.</p></div></div>
+          <p className="geography-note">التدريب: تحديد الاحتياج ← التصميم ← الاعتماد ← التنفيذ ← التقييم ← الإغلاق.</p>
+          <p className="geography-note">الخطة: مسودة ← رفع ← مراجعة ← اعتماد/إرجاع ← تنفيذ ← إكمال.</p>
         </section>
         <section className="transfer-panel">
           <div><h2>نقل البيانات بين الأجهزة</h2><p>{recordCount} سجلاً محفوظاً محلياً · {transferStatus}</p></div>
