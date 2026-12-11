@@ -1,3 +1,4 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-export default defineConfig({ plugins: [react()], base: "/Mahwit-Preview/", build: { outDir: "dist", emptyOutDir: true } });
+const base = process.env.GITHUB_PAGES === "true" ? "/Mahwit-Preview/" : "/";
+export default defineConfig({ plugins: [react()], base, build: { outDir: "dist", emptyOutDir: true } });
