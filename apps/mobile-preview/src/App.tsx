@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { OPERATIONAL_REGISTERS, TECHNICAL_UNITS } from "@mahwit/domain";
-import adminReference from "../../../../data/reference/al-mahwit-admin.json";
+import adminReference from "../../../data/reference/al-mahwit-admin.json";
 
 type Tab = "home" | "geography" | "structure" | "transfer";
 
@@ -62,7 +62,7 @@ export default function App() {
 
         {tab === "structure" && <>
           <div className="page-heading"><span>الهيكل المؤسسي</span><h1>الوحدات الفنية</h1><p>التقسيم الفني المعتمد للعمل التعاوني في المديريات.</p></div>
-          <div className="unit-list">{TECHNICAL_UNITS.map((unit, index) => <div className="unit-card" key={String(unit)}>
+          <div className="unit-list">{TECHNICAL_UNITS.map((unit, index) => <div className="unit-card" key={unit.nameAr}>
             <span>{String(index + 1).padStart(2, "0")}</span><strong>{String(unit)}</strong>
           </div>)}</div>
           <div className="info-card"><strong>التدريب وظيفة عابرة للوحدات</strong><p>يدمج التدريب ضمن خطط الوحدات الفنية ولا يُعامل كوحدة سادسة مستقلة.</p></div>
