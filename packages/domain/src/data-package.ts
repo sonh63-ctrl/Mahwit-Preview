@@ -98,3 +98,46 @@ export function parseLocalDataPackage(input: string): LocalDataPackage {
   }
   return candidate as LocalDataPackage;
 }
+
+export interface LocalDataImportPlan {
+  recordsToInsert: LocalOperationalRecord[];
+  identicalRecordIds: string[];
+  conflictingRecordIds: string[];
+}
+
+function stableJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stableJson).join(",")}]`;
+  if (value && typeof value === "object") {
+    const entries = Object.entries(value as Record<string, unknown>)
+      .sort(([left], [right]) => left.localeCompare(right));
+    return `{${entries.map(([key, item]) => `${JSON.stringify(key)}:${stableJson(item)}`).join(",")}}`;
+  }
+  return JSON.stringify(value);
+}
+
+/**
+ * Plans a manual import without mutating storage. Repeated identical records
+ * are safe to skip; reusing an ID for different content is a hard conflict.
+ */
+export function planLocalDataImport(
+  incoming: LocalDataPackage,
+  existingRecords: LocalOperationalRecord[],
+): LocalDataImportPlan {
+  const existingById = new Map(existingRecords.map((record) => [record.id, record]));
+  const recordsToInsert: LocalOperationalRecord[] = [];
+  const identicalRecordIds: string[] = [];
+  const conflictingRecordIds: string[] = [];
+
+  for (const record of incoming.records) {
+    const existing = existingById.get(record.id);
+    if (!existing) {
+      recordsToInsert.push(record);
+    } else if (stableJson(existing) === stableJson(record)) {
+      identicalRecordIds.push(record.id);
+    } else {
+      conflictingRecordIds.push(record.id);
+    }
+  }
+
+  return { recordsToInsert, identicalRecordIds, conflictingRecordIds };
+}
